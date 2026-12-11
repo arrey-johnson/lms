@@ -7,6 +7,7 @@ import {
   GraduationCap,
   LayoutGrid,
   Library,
+  PenLine,
   Receipt,
   ShoppingBag,
   Users,
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 const iconsByHref: Record<string, LucideIcon> = {
   "/dashboard": GraduationCap,
+  "/tutor": PenLine,
   "/browse": ShoppingBag,
   "/admin": LayoutGrid,
   "/admin/courses": Library,

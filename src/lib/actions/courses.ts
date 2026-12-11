@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getCurriculum } from "@/content/ai-foundations-module-1";
 
 function parsePriceCents(formData: FormData): number | { error: string } {
   const raw = String(formData.get("price") || "").trim();
@@ -29,23 +28,14 @@ function courseWriteError(message: string) {
   return message;
 }
 
-function parseCurriculumSlug(formData: FormData) {
-  const slug = String(formData.get("curriculum_slug") || "").trim();
-  if (!slug) return null;
-  if (!getCurriculum(slug)) return { error: "Unknown teaching format." };
-  return slug;
-}
-
 export async function createCourseAction(formData: FormData) {
   await requireAdmin();
   const title = String(formData.get("title") || "").trim();
   const description = String(formData.get("description") || "").trim();
   const priceCents = parsePriceCents(formData);
-  const curriculumSlug = parseCurriculumSlug(formData);
 
   if (!title) return { error: "Title is required." };
   if (typeof priceCents === "object") return priceCents;
-  if (curriculumSlug && typeof curriculumSlug === "object") return curriculumSlug;
 
   const supabase = await createClient();
   const details = {
@@ -55,11 +45,11 @@ export async function createCourseAction(formData: FormData) {
   };
   let { data, error } = await supabase
     .from("courses")
-    .insert({ ...details, curriculum_slug: curriculumSlug })
+    .insert(details)
     .select("id")
     .single();
 
-  if (error && !curriculumSlug && missingCurriculumColumn(error.message)) {
+  if (error && missingCurriculumColumn(error.message)) {
     const retry = await supabase.from("courses").insert(details).select("id").single();
     data = retry.data;
     error = retry.error;
@@ -79,11 +69,9 @@ export async function updateCourseAction(formData: FormData) {
   const title = String(formData.get("title") || "").trim();
   const description = String(formData.get("description") || "").trim();
   const priceCents = parsePriceCents(formData);
-  const curriculumSlug = parseCurriculumSlug(formData);
 
   if (!id || !title) return { error: "Title is required." };
   if (typeof priceCents === "object") return priceCents;
-  if (curriculumSlug && typeof curriculumSlug === "object") return curriculumSlug;
 
   const supabase = await createClient();
   const details = {
@@ -93,10 +81,10 @@ export async function updateCourseAction(formData: FormData) {
   };
   let { error } = await supabase
     .from("courses")
-    .update({ ...details, curriculum_slug: curriculumSlug })
+    .update(details)
     .eq("id", id);
 
-  if (error && !curriculumSlug && missingCurriculumColumn(error.message)) {
+  if (error && missingCurriculumColumn(error.message)) {
     const retry = await supabase.from("courses").update(details).eq("id", id);
     error = retry.error;
   }

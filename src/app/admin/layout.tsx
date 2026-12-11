@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { AppShell } from "@/components/app-shell";
+import { privateRobots } from "@/lib/seo";
+
+export const metadata: Metadata = privateRobots;
 
 export default async function AdminLayout({
   children,

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -12,6 +13,9 @@ import { syncPaymentById } from "@/lib/payments/sync";
 import type { PaymentRecord, Wallet } from "@/lib/payments/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { privateRobots } from "@/lib/seo";
+
+export const metadata: Metadata = privateRobots;
 
 export default async function CheckoutPage({
   params,
@@ -140,6 +144,7 @@ export default async function CheckoutPage({
       avatarUrl={profile.avatar_url}
       nav={[
         { href: "/dashboard", label: "My courses", shortLabel: "Courses" },
+        { href: "/tutor", label: "AI Tutor", shortLabel: "Tutor" },
         { href: "/browse", label: "Browse courses", shortLabel: "Browse" },
       ]}
     >

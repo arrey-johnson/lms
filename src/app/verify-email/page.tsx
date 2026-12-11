@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { SiteFooter } from "@/components/site-footer";
 import { VerifyEmailForm } from "@/components/verify-email-form";
 import { safeNextPath } from "@/lib/next-path";
+import { privateRobots } from "@/lib/seo";
+
+export const metadata: Metadata = privateRobots;
 
 export default async function VerifyEmailPage({
   searchParams,

@@ -1,5 +1,9 @@
-import { requireStudent } from "@/lib/auth";
+import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell";
+import { requireStudent } from "@/lib/auth";
+import { privateRobots } from "@/lib/seo";
+
+export const metadata: Metadata = privateRobots;
 import {
   PasswordSettingsForm,
   ProfileSettingsPanel,
@@ -24,6 +28,7 @@ export default async function SettingsPage() {
             ]
           : [
               { href: "/dashboard", label: "My courses", shortLabel: "Courses" },
+              { href: "/tutor", label: "AI Tutor", shortLabel: "Tutor" },
               { href: "/browse", label: "Browse courses", shortLabel: "Browse" },
             ]
       }

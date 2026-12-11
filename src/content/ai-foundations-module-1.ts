@@ -200,6 +200,6 @@ export function courseStudyLabel(
   curriculumSlug: string | null | undefined,
   moduleCount: number
 ) {
-  if (getCurriculum(curriculumSlug)) return "Interactive tutor";
-  return `${moduleCount} module${moduleCount === 1 ? "" : "s"}`;
+  void curriculumSlug;
+  return `${moduleCount} lesson${moduleCount === 1 ? "" : "s"}`;
 }

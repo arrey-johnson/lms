@@ -89,7 +89,7 @@ export function ModuleList({
                 setEditingId((id) => (id === mod.id ? null : mod.id))
               }
               onDelete={() => {
-                if (!confirm("Delete this module and its slides?")) return;
+                if (!confirm("Delete this lesson and its notes?")) return;
                 startTransition(async () => {
                   await deleteModuleAction(mod.id, courseId);
                   router.refresh();
@@ -177,10 +177,10 @@ function SortableModuleCard({
                   {slides.length > 0 ? (
                     <>
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      {slides.length} slide{slides.length === 1 ? "" : "s"}
+                      {slides.length} note{slides.length === 1 ? "" : "s"}
                     </>
                   ) : (
-                    "No slides yet"
+                    "No notes yet"
                   )}
                 </span>
               </div>

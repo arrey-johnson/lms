@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
 import { BrandLogo } from "@/components/brand-logo";
 import { SignupForm } from "@/components/signup-form";
 import { SiteFooter } from "@/components/site-footer";
 import { safeNextPath } from "@/lib/next-path";
+import { privateRobots } from "@/lib/seo";
+
+export const metadata: Metadata = privateRobots;
 
 export default async function SignupPage({
   searchParams,

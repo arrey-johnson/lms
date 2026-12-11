@@ -22,7 +22,7 @@ export default async function AdminCoursesPage() {
           Courses
         </h1>
         <p className="mt-1 text-slate-500">
-          Create courses, then add ordered slide-based modules.
+          Create a course, then add the lessons the tutor will teach.
         </p>
       </div>
 
@@ -79,7 +79,7 @@ export default async function AdminCoursesPage() {
                   href={`/admin/courses/${course.id}`}
                   className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-600"
                 >
-                  Manage modules
+                  Manage lessons
                 </Link>
                 <DeleteCourseButton courseId={course.id} />
               </div>

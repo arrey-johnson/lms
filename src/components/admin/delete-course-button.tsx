@@ -17,7 +17,7 @@ export function DeleteCourseButton({ courseId }: { courseId: string }) {
       size="sm"
       disabled={pending}
       onClick={() => {
-        if (!confirm("Delete this course and all modules/slides?")) return;
+        if (!confirm("Delete this course and all of its lessons?")) return;
         startTransition(async () => {
           await deleteCourseAction(courseId);
           router.push("/admin/courses");

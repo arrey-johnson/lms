@@ -1,16 +1,46 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PlayCircle, Search } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { CourseSearch } from "@/components/course-search";
 import { CurrencySwitcher } from "@/components/currency-switcher";
 import { EnrollButton } from "@/components/enroll-button";
+import { JsonLd } from "@/components/json-ld";
 import { PriceLabel } from "@/components/price-label";
 import { SiteFooter } from "@/components/site-footer";
 import { BrowseFilters } from "@/components/student/browse-filters";
 import { courseStudyLabel } from "@/content/ai-foundations-module-1";
+import { publicCourseSlugs } from "@/lib/course-path";
 import { getSessionUser } from "@/lib/auth";
+import { courseListJsonLd, SITE_NAME } from "@/lib/seo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Course } from "@/lib/types";
+
+const CATALOG_DESCRIPTION = `Browse ${SITE_NAME} courses. Read each lesson path, then buy when you are ready to study.`;
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}): Promise<Metadata> {
+  const query = ((await searchParams).q || "").trim();
+  if (query) {
+    return {
+      title: `Search: ${query}`,
+      robots: { index: false, follow: true },
+    };
+  }
+  return {
+    title: "Courses",
+    description: CATALOG_DESCRIPTION,
+    alternates: { canonical: "/courses" },
+    openGraph: {
+      title: "Courses",
+      description: CATALOG_DESCRIPTION,
+      url: "/courses",
+    },
+  };
+}
 
 function coursePrice(course: { price_cents?: number | null }) {
   return typeof course.price_cents === "number" && course.price_cents > 0
@@ -36,7 +66,9 @@ export default async function PublicCoursesPage({
   ]);
 
   const enrolledIds = new Set((enrollmentRows ?? []).map((row) => row.course_id));
-  let courses = (allCourses ?? []) as Course[];
+  const catalog = (allCourses ?? []) as Course[];
+  const courseSlugs = publicCourseSlugs(catalog);
+  let courses = catalog;
   if (query) {
     courses = courses.filter(
       (course) =>
@@ -54,17 +86,6 @@ export default async function PublicCoursesPage({
   for (const mod of modules ?? []) {
     modulesByCourse.set(mod.course_id, (modulesByCourse.get(mod.course_id) || 0) + 1);
   }
-
-  const thumbnails = new Map<string, string | null>();
-  await Promise.all(
-    courses.map(async (course) => {
-      if (!course.thumbnail_path) return;
-      const { data } = await admin.storage
-        .from("course-videos")
-        .createSignedUrl(course.thumbnail_path, 60 * 60);
-      thumbnails.set(course.id, data?.signedUrl ?? null);
-    })
-  );
 
   return (
     <div className="flex min-h-screen flex-col bg-transparent">
@@ -106,6 +127,16 @@ export default async function PublicCoursesPage({
         </div>
       </header>
 
+      {query ? null : (
+        <JsonLd
+          data={courseListJsonLd(
+            catalog.flatMap((course) => {
+              const slug = courseSlugs.get(course.id);
+              return slug ? [{ title: course.title, slug }] : [];
+            })
+          )}
+        />
+      )}
       <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-6 sm:px-4 sm:py-8 md:px-6">
         <div className="space-y-6 sm:space-y-8">
           <div className="flex flex-col gap-3 sm:gap-4 md:flex-row md:items-end md:justify-between">
@@ -127,7 +158,8 @@ export default async function PublicCoursesPage({
           {courses.length > 0 ? (
             <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
               {courses.map((course) => {
-                const thumb = thumbnails.get(course.id);
+                const publicPath = `/courses/${courseSlugs.get(course.id)}`;
+                const thumb = course.thumbnail_path ? `${publicPath}/cover` : null;
                 const priceCents = coursePrice(course);
                 const owned = enrolledIds.has(course.id);
                 const checkoutPath = `/checkout/${course.id}`;
@@ -142,8 +174,10 @@ export default async function PublicCoursesPage({
                   >
                     <div className="relative aspect-[16/9] overflow-hidden bg-slate-800">
                       {thumb ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={thumb} alt="" className="h-full w-full object-cover" />
+                        <Link href={publicPath} className="block h-full w-full">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={thumb} alt={`${course.title} course cover`} className="h-full w-full object-cover" />
+                        </Link>
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-slate-400">
                           <PlayCircle className="h-8 w-8" />
@@ -155,8 +189,10 @@ export default async function PublicCoursesPage({
                     </div>
                     <div className="flex flex-1 flex-col gap-3 p-3">
                       <div className="flex-1">
-                        <h2 className="line-clamp-2 text-sm font-bold leading-snug text-white">
-                          {course.title}
+                        <h2 className="line-clamp-2 text-sm font-bold leading-snug">
+                          <Link href={publicPath} className="text-white transition hover:text-blue-300">
+                            {course.title}
+                          </Link>
                         </h2>
                         {course.description ? (
                           <p className="mt-1 line-clamp-3 text-xs text-slate-400">{course.description}</p>
@@ -171,6 +207,7 @@ export default async function PublicCoursesPage({
                         priceCents={priceCents}
                         cta={owned ? "Open" : "Buy"}
                         href={owned ? `/course/${course.id}` : buyHref}
+                        viewHref={publicPath}
                       />
                     </div>
                   </article>

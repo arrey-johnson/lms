@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, PlayCircle, Search } from "lucide-react";
 import { requireStudent } from "@/lib/auth";
@@ -6,8 +7,12 @@ import { AppShell } from "@/components/app-shell";
 import { EnrollButton } from "@/components/enroll-button";
 import { PriceLabel } from "@/components/price-label";
 import { courseStudyLabel } from "@/content/ai-foundations-module-1";
+import { publicCourseSlugs } from "@/lib/course-path";
+import { privateRobots } from "@/lib/seo";
 import type { Course } from "@/lib/types";
 import { BrowseFilters } from "@/components/student/browse-filters";
+
+export const metadata: Metadata = privateRobots;
 
 function coursePrice(course: { price_cents?: number | null }) {
   return typeof course.price_cents === "number" && course.price_cents > 0
@@ -30,8 +35,10 @@ export default async function BrowseCoursesPage({
     supabase.from("courses").select("*").order("created_at", { ascending: false }),
   ]);
 
+  const catalog = (allCourses ?? []) as Course[];
+  const courseSlugs = publicCourseSlugs(catalog);
   const enrolledIds = new Set((enrollments ?? []).map((e) => e.course_id));
-  let availableCourses = ((allCourses ?? []) as Course[]).filter(
+  let availableCourses = catalog.filter(
     (c) => !enrolledIds.has(c.id)
   );
 
@@ -72,6 +79,7 @@ export default async function BrowseCoursesPage({
 
   const studentNav = [
     { href: "/dashboard", label: "My courses", shortLabel: "Courses" },
+    { href: "/tutor", label: "AI Tutor", shortLabel: "Tutor" },
     { href: "/browse", label: "Browse courses", shortLabel: "Browse" },
   ];
 
@@ -153,6 +161,7 @@ export default async function BrowseCoursesPage({
                       courseId={course.id}
                       courseTitle={course.title}
                       priceCents={priceCents}
+                      viewHref={`/courses/${courseSlugs.get(course.id)}`}
                     />
                   </div>
                 </article>

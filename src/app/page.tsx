@@ -1,14 +1,47 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Building2, GraduationCap, ShieldCheck } from "lucide-react";
 import { CurrencySwitcher } from "@/components/currency-switcher";
 import { BrandLogo } from "@/components/brand-logo";
 import { CourseSearch } from "@/components/course-search";
 import { HeroCarousel } from "@/components/hero-carousel";
+import { JsonLd } from "@/components/json-ld";
 import { SiteFooter } from "@/components/site-footer";
+import { publicCourseSlugs } from "@/lib/course-path";
+import { courseListJsonLd, SITE_DESCRIPTION, SITE_NAME, websiteJsonLd } from "@/lib/seo";
+import { createAdminClient } from "@/lib/supabase/admin";
+import type { Course } from "@/lib/types";
 
-export default function HomePage() {
+export const metadata: Metadata = {
+  title: { absolute: `${SITE_NAME} | Online courses with guided practice` },
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+};
+
+export default async function HomePage() {
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("courses")
+    .select("id, title, description, thumbnail_path, created_at")
+    .order("created_at", { ascending: true });
+  const catalog = (data ?? []) as Pick<Course, "id" | "title" | "description" | "thumbnail_path" | "created_at">[];
+  const courseSlugs = publicCourseSlugs(catalog);
+  const featured = catalog.flatMap((course) => {
+    const slug = courseSlugs.get(course.id);
+    if (!slug) return [];
+    return [
+      {
+        title: course.title,
+        description: course.description,
+        href: `/courses/${slug}`,
+        cover: course.thumbnail_path ? `/courses/${slug}/cover` : null,
+        slug,
+      },
+    ];
+  });
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-transparent">
+      <JsonLd data={[websiteJsonLd(), courseListJsonLd(featured)]} />
       <header
         id="browse"
         className="mx-auto flex w-full max-w-6xl scroll-mt-4 flex-col gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 sm:py-4 md:px-6"
@@ -95,6 +128,41 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {featured.length > 0 ? (
+        <section className="mx-auto w-full max-w-6xl px-3 pb-10 sm:px-4 md:px-6" aria-labelledby="home-courses">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <h2 id="home-courses" className="font-[family-name:var(--font-display)] text-2xl text-[#001C4C] dark:text-white">
+              Courses
+            </h2>
+            <Link href="/courses" className="text-sm font-semibold text-[#0070F8] hover:underline">
+              View all
+            </Link>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {featured.map((course) => (
+              <li key={course.slug} className="overflow-hidden rounded-xl border border-[color:var(--border)] bg-surface/90 dark:border-slate-700 dark:bg-slate-950/60">
+                <Link href={course.href} className="flex h-full flex-col sm:flex-row">
+                  {course.cover ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={course.cover}
+                      alt={`${course.title} course cover`}
+                      className="aspect-[16/9] w-full object-cover sm:aspect-auto sm:h-full sm:w-40"
+                    />
+                  ) : null}
+                  <span className="block p-4">
+                    <h3 className="text-base font-semibold text-[#001C4C] dark:text-white">{course.title}</h3>
+                    {course.description ? (
+                      <span className="mt-1 block text-sm leading-6 text-slate-600 dark:text-slate-300">{course.description}</span>
+                    ) : null}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="mx-auto w-full max-w-6xl px-3 pb-14 sm:px-4 sm:pb-16 md:px-6">
         <div className="grid gap-2.5 sm:grid-cols-3 sm:gap-3">

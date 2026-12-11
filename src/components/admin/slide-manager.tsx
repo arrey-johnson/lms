@@ -78,7 +78,7 @@ export function SlideManager({
     <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-950/50">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-          Slides ({items.length})
+          Lesson notes ({items.length})
         </p>
         <p className="text-xs text-slate-500">Drag to reorder</p>
       </div>
@@ -112,7 +112,7 @@ export function SlideManager({
 
       {items.length === 0 ? (
         <p className="text-sm text-slate-500">
-          No slides yet. Add the first slide below.
+          No notes yet. Add the first idea she should teach.
         </p>
       ) : null}
 
@@ -139,7 +139,7 @@ export function SlideManager({
         }}
       >
         <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
-          Add slide
+          Add note
         </p>
         <div>
           <Label htmlFor={`slide-title-${moduleId}`}>Title (optional)</Label>
@@ -147,7 +147,7 @@ export function SlideManager({
             id={`slide-title-${moduleId}`}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Slide title"
+            placeholder="Note title"
             className="mt-1.5"
           />
         </div>
@@ -158,13 +158,13 @@ export function SlideManager({
             value={body}
             onChange={(e) => setBody(e.target.value)}
             rows={4}
-            placeholder="Teach one clear idea per slide…"
+            placeholder="One idea she can teach on the board…"
             className="mt-1.5 w-full rounded-lg border border-[color:var(--border)] bg-surface-elevated px-3 py-2 text-sm outline-none focus:border-[#0070F8] focus:ring-2 focus:ring-[#0070F8]/20 dark:border-slate-700 dark:bg-slate-900"
           />
         </div>
         {error ? <p className="text-sm text-rose-600">{error}</p> : null}
         <Button type="submit" size="sm" disabled={pending}>
-          {pending ? "Saving…" : "Add slide"}
+          {pending ? "Saving…" : "Add note"}
         </Button>
       </form>
     </div>
@@ -253,12 +253,12 @@ function SortableSlideRow({
           className="cursor-grab text-slate-400 active:cursor-grabbing"
           {...attributes}
           {...listeners}
-          aria-label="Drag slide"
+          aria-label="Drag note"
         >
           <GripVertical className="h-4 w-4" />
         </button>
         <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-          Slide {index + 1}
+          Note {index + 1}
         </span>
         <div className="ml-auto flex gap-1">
           <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 hover:border-blue-300 hover:text-[#0070F8] dark:border-slate-700 dark:text-slate-300">
@@ -288,14 +288,14 @@ function SortableSlideRow({
         <Input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Slide title"
+          placeholder="Note title"
         />
         <textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
           rows={3}
           className="w-full rounded-lg border border-[color:var(--border)] bg-surface-elevated px-3 py-2 text-sm outline-none focus:border-[#0070F8] focus:ring-2 focus:ring-[#0070F8]/20 dark:border-slate-700 dark:bg-slate-950"
-          placeholder="Slide body"
+          placeholder="What she should teach"
         />
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -320,7 +320,7 @@ function SortableSlideRow({
               });
             }}
           >
-            {pending ? "Saving…" : "Save slide"}
+            {pending ? "Saving…" : "Save note"}
           </Button>
           {slide.image_path ? (
             <span className="text-xs text-blue-700 dark:text-blue-300">

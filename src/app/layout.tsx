@@ -3,6 +3,7 @@ import { Outfit, Fraunces } from "next/font/google";
 import { AppProviders } from "@/components/app-providers";
 import { PricingProvider } from "@/components/pricing-provider";
 import { getPricing } from "@/lib/market";
+import { SITE_DESCRIPTION, SITE_NAME, siteOrigin } from "@/lib/seo";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -27,9 +28,27 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Promptstack Classroom",
-  description:
-    "Career skills that stick — technology, AI, finance, forex, digital marketing, management, and more. Promptstack Classroom trains you with guided practice, an interactive tutor, and mastery checkpoints. Train your whole team in one purchase.",
+  metadataBase: new URL(siteOrigin()),
+  title: {
+    default: SITE_NAME,
+    template: `%s · ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en",
+    url: "/",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: [{ url: "/brand/icon-192.png", width: 192, height: 192, alt: SITE_NAME }],
+  },
+  twitter: {
+    card: "summary",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+  },
   icons: {
     icon: [{ url: "/brand/favicon-32.png", sizes: "32x32", type: "image/png" }],
     apple: [{ url: "/brand/icon-192.png", sizes: "192x192", type: "image/png" }],

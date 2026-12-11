@@ -7,6 +7,7 @@ import {
   GraduationCap,
   LayoutGrid,
   Library,
+  PenLine,
   Receipt,
   ShoppingBag,
   Users,
@@ -17,6 +18,7 @@ import type { NavItem } from "@/components/nav-links";
 
 const iconsByHref: Record<string, LucideIcon> = {
   "/dashboard": GraduationCap,
+  "/tutor": PenLine,
   "/browse": ShoppingBag,
   "/admin": LayoutGrid,
   "/admin/courses": Library,

@@ -1,5 +1,6 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, PlayCircle, ShoppingBag } from "lucide-react";
+import { ArrowRight, BookOpen, PenLine, PlayCircle, ShoppingBag } from "lucide-react";
 import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/app-shell";
@@ -14,7 +15,11 @@ import {
   masteredLessonCount,
   tutorProgressPercent,
 } from "@/content/ai-foundations-module-1";
+import { publicCourseSlugs } from "@/lib/course-path";
+import { privateRobots } from "@/lib/seo";
 import type { Course } from "@/lib/types";
+
+export const metadata: Metadata = privateRobots;
 
 function coursePrice(course: { price_cents?: number | null }) {
   return typeof course.price_cents === "number" && course.price_cents > 0
@@ -172,9 +177,11 @@ export default async function StudentDashboardPage() {
   const inProgressCount = myCourses.filter((c) => c.pct > 0 && c.pct < 100).length;
   const completedCount = myCourses.filter((c) => c.pct >= 100).length;
   const catalogPreview = availableCourses.slice(0, 4);
+  const courseSlugs = publicCourseSlugs((allCourses ?? []) as Course[]);
 
   const studentNav = [
     { href: "/dashboard", label: "My courses", shortLabel: "Courses" },
+    { href: "/tutor", label: "AI Tutor", shortLabel: "Tutor" },
     { href: "/browse", label: "Browse courses", shortLabel: "Browse" },
   ];
 
@@ -229,6 +236,13 @@ export default async function StudentDashboardPage() {
                 Continue learning
               </Link>
             ) : null}
+            <Link
+              href="/tutor"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[color:var(--border)] bg-surface-elevated px-4 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-800 sm:w-auto dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:border-blue-700 dark:hover:text-blue-300"
+            >
+              <PenLine className="h-4 w-4" />
+              Open the tutor
+            </Link>
             <Link
               href="/browse"
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[color:var(--border)] bg-surface-elevated px-4 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-800 sm:w-auto dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:border-blue-700 dark:hover:text-blue-300"
@@ -466,6 +480,7 @@ export default async function StudentDashboardPage() {
                         courseTitle={course.title}
                         priceCents={priceCents}
                         cta="Buy"
+                        viewHref={`/courses/${courseSlugs.get(course.id)}`}
                       />
                     </div>
                   </div>

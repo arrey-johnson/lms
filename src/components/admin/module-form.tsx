@@ -46,7 +46,7 @@ export function ModuleForm({
       <input type="hidden" name="course_id" value={courseId} />
       {module ? <input type="hidden" name="id" value={module.id} /> : null}
       <div>
-        <Label htmlFor="module-title">Module title</Label>
+        <Label htmlFor="module-title">Lesson title</Label>
         <Input
           id="module-title"
           name="title"
@@ -61,12 +61,12 @@ export function ModuleForm({
           id="module-description"
           name="description"
           defaultValue={module?.description ?? ""}
-          placeholder="Optional notes for students"
+          placeholder="What this lesson is about"
         />
       </div>
       {error ? <p className="text-sm text-rose-600">{error}</p> : null}
       <Button type="submit" disabled={pending}>
-        {pending ? "Saving…" : module ? "Save module" : "Add module"}
+        {pending ? "Saving…" : module ? "Save lesson" : "Add lesson"}
       </Button>
     </form>
   );
