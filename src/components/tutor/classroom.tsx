@@ -180,17 +180,17 @@ export function Classroom({
     spokenRef.current = 0;
 
     function wire(url: string, starts: number[]) {
-      audio = new Audio(url);
-      audioRef.current = audio;
-      audio.playbackRate = Math.min(1.5, Math.max(0.75, rate));
-      audio.ontimeupdate = () => {
-        if (!audio) return;
-        const index = starts.length > 0 ? charIndexAtTime(starts, audio.currentTime) : Math.floor((audio.currentTime / (audio.duration || 1)) * narrationText.length);
+      const element = new Audio(url);
+      audio = element;
+      audioRef.current = element;
+      element.playbackRate = Math.min(1.5, Math.max(0.75, rate));
+      element.ontimeupdate = () => {
+        const index = starts.length > 0 ? charIndexAtTime(starts, element.currentTime) : Math.floor((element.currentTime / (element.duration || 1)) * narrationText.length);
         const next = Math.min(narrationText.length, index);
         spokenRef.current = next;
         setSpokenIndex(next);
       };
-      audio.onended = () => {
+      element.onended = () => {
         spokenRef.current = narrationText.length;
         setSpokenIndex(narrationText.length);
         setPlaying(false);
@@ -218,7 +218,8 @@ export function Classroom({
         holdBoard.current = false;
         setSpokenIndex(0);
         setSpeechState("live");
-        if (playingRef.current) await audio?.play();
+        const playingAudio = audioRef.current;
+        if (playingRef.current && playingAudio) await playingAudio.play();
       } catch {
         if (controller.signal.aborted) return;
         holdBoard.current = false;
