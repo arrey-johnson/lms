@@ -109,16 +109,6 @@ export default async function HomePage() {
               Sign in
             </Link>
           </div>
-          <p className="mt-3">
-            <a
-              href="mailto:support@promptstackclassroom.com?subject=Train%20your%20team%20%E2%80%94%20Promptstack%20Classroom"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0070F8] transition hover:underline"
-            >
-              <Building2 className="h-4 w-4" strokeWidth={1.75} />
-              Train your team
-              <span aria-hidden="true">→</span>
-            </a>
-          </p>
         </div>
 
         <div className="relative min-w-0">
