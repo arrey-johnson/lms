@@ -2,7 +2,7 @@ export const PRODUCT_MANAGEMENT_COURSE = {
   title: "Product Management",
   priceCents: 14900,
   description:
-    "A training path from beginner to working product manager. You follow one clinic-booking product, Line, from the first complaint to a decision you can defend. Each lesson teaches a method, a worked example, the mistake that ruins it, and a practice you do before the next lesson.",
+    "A training path from beginner to working product manager. You follow one clinic-booking product, Line, from the first complaint to a decision you can defend. You learn to define the number, specify the rule, watch a real morning, and run the week. Each lesson teaches a method, a worked example, the mistake that ruins it, and a practice you do before the next lesson.",
   lessons: [
     {
       title: "Beginner: The product manager's job",
@@ -98,6 +98,18 @@ export const PRODUCT_MANAGEMENT_COURSE = {
         { title: "Leave the how open", body: "Do not hand over a list of five screens. Hand over the outcome and the constraints: cheap phones, no new nurse, paper book must not contradict the app. Design and engineering should be able to suggest a smaller path. If your brief has the screens already drawn, you have hired yourself as a dictator." },
         { title: "The mistake", body: "Calling a feature an outcome because it has a percent. Ship reminders to 100 percent of patients is an output with a costume. Patients who miss a visit fall from 15 a week to 8 is an outcome. Ask: if this number moves, whose life is different?" },
         { title: "Practice", body: "Write one outcome for a problem you already framed. Include the person, the behavior, the baseline if you know it, and a guardrail you must not harm. Then write two outputs you are tempted to prescribe, and cross them out." },
+      ],
+    },
+    {
+      title: "Beginner: Write the number so it cannot lie",
+      description: "A percent is not a result until anyone can count it the same way.",
+      notes: [
+        { title: "The four parts", body: "A number the team can trust has four parts: who you count, out of whom, over which days, and who you leave out. For Line: patients seated within 20 minutes, out of patients who booked, over 10 ordinary clinic days, leaving out vaccination days. If one part is missing, two people will defend two different numbers and both will sound sure." },
+        { title: "The same ruler", body: "Write the ruler before anyone designs, and do not change it after the release because the chart looks kinder. Seated means in the chair, not called from the door. The clock starts at the booked time, not when they walked in. Same clinic. Ordinary days only. Changing the ruler is hiding, not learning." },
+        { title: "The guardrail", body: "Every outcome needs a second number you must not harm. On-time can rise because Bea turns people away and the day falls from 40 patients to 25. The guardrail is still about 40 patients seen. Write it beside the outcome. A win that breaks the guardrail is a loss, and you say so in the same sentence as the win." },
+        { title: "The card", body: "One card, readable without you. Outcome: seated within 20 minutes, from 40 percent toward 60. Count: seated on time, divided by patients who booked, for 10 ordinary days. Leave out campaign days and days the clinic closed early. Guardrail: at least 38 patients seen that day. If the owner can misread it, the card is not done." },
+        { title: "The mistake", body: "Twelve charts and no sentence. Or a percent with no out-of. Eight seated on time might be 8 of 20 codes or 8 of 50 people who opened the app. Those are different problems and different bets. Write the fraction in words next to the chart. If you cannot, you are not ready to show the chart." },
+        { title: "Practice", body: "Write a four-line card for a result you care about: the change, the fraction in plain words, the days included, and the guardrail. Read it to someone who was not there. If they can compute a different number from your words, rewrite the line they stumbled on." },
       ],
     },
     {
@@ -293,6 +305,30 @@ export const PRODUCT_MANAGEMENT_COURSE = {
       ],
     },
     {
+      title: "Advanced: The rule on one page",
+      description: "Engineering builds a rule they can test, not a wish for a better morning.",
+      notes: [
+        { title: "One sentence", body: "Engineering cannot build make booking better. They can build a rule. For Line: a minute has one name. The first save the other phone can show wins. A second save is refused. Say that before anyone draws a screen. If the sentence needs a picture to be true, it is still a wish. Read it aloud. A new teammate should be able to repeat it." },
+        { title: "Two taps at once", body: "Ada and Bea both tap 9:00 while the network is slow. Write who wins: the first save the server accepts. The other phone shows Taken and does not keep a quiet second copy. If you leave this case out, the first busy morning creates two books again, which is the problem you claimed to finish. This case belongs in the story, not in a later ticket." },
+        { title: "When the save does not hold", body: "If Bea's phone dies after she thinks she saved, the slot is not taken until the other phone can show it. She sees Not saved. Ask Ada. Amina's code is real only if the clinic record exists. Write the sentence the person sees. A rule with no sentence becomes an error code in the doorway, and Bea will pick up the paper book." },
+        { title: "The override", body: "A sick child must be seated. Bea can override a taken minute. She picks one reason. The override is counted. Amina's code then shows honored or overridden, not a blank. If the override is secret, you cannot tell whether the rule works. If it is impossible, Bea will leave the app by the time the doorway is loud." },
+        { title: "A hold that ends", body: "A nurse starts a booking and is called away. The minute stays held for 3 minutes, then both phones show it free. Write the number of minutes in the story. A hold with no end blocks patients for the rest of the morning. You would have invented a new way to send Amina home. An edge is done when the ending is visible." },
+        { title: "Practice", body: "Write five lines: the one-sentence rule, who wins if two people act at once, what is true when the save fails, the override and how you count it, and what expires. Read them to a technical person. Every and what if they ask is a missing line, not a detail for later." },
+      ],
+    },
+    {
+      title: "Advanced: Tell Bea before the morning",
+      description: "A release is a rehearsal and a promise, not a surprise on Monday.",
+      notes: [
+        { title: "Rehearse without patients", body: "Do not meet the new rule for the first time with forty patients waiting. The afternoon before, you, Bea, and Ada rehearse one hour with an empty doorway. Bea takes a slot, sees a second save refused, and does one override. She reads the failure sentence aloud. If she cannot say it, you are not ready. Postpone the morning." },
+        { title: "Two sentences", body: "Bea hears one promise and one limit. Promise: if the other phone shows Taken, do not book that minute. Limit: payments and reminders are not changing tomorrow. Support hears the same two sentences, so a shouting patient does not get a different product. Write them down. Do not add a third promise in the doorway because someone is upset." },
+        { title: "Who may turn it off", body: "Agree the stop before you start. If Bea cannot finish a booking on two tries, or a patient is sent to the wrong time, you return to the paper book for the rest of that morning and write what broke. Name the person in the room who may call the stop. A rollback you invent during the queue is panic. A rollback you wrote yesterday is a decision." },
+        { title: "Do not narrate the taps", body: "You may help a person who is truly stuck once. You may not talk them through every tap. If you narrate the phone, you learned that Bea can follow your voice. You did not learn that the screen works at 8:50. Stand where you can see her hand move toward the paper book. That reach is the lesson." },
+        { title: "The mistake", body: "A note full of version numbers, or the word live sent to the owner while Bea has not rehearsed. Live for the company and live in the doorway are different mornings. The doorway is the one that counts. Also surprising her on Monday and calling her confusion resistance. She was not taught." },
+        { title: "Practice", body: "Write the rehearsal in three moves Bea will practice, the two sentences she and support will hear, and the stop rule including who may call it. If the stop line says we will see how it goes, you do not have a release. You have a hope." },
+      ],
+    },
+    {
       title: "Advanced: Ship, then watch",
       description: "Release morning is the start of the work, not the end.",
       notes: [
@@ -365,6 +401,18 @@ export const PRODUCT_MANAGEMENT_COURSE = {
       ],
     },
     {
+      title: "Professional: What one saved visit is worth",
+      description: "Price and the size of the bet come from a fee you can point at.",
+      notes: [
+        { title: "The clinic's morning", body: "Use a fee you can say out loud. Suppose one visit pays the clinic 2,000 francs, and an ordinary morning has 40 visits. That morning is about 80,000 francs. Six patients sent home are about 12,000 francs, plus the chance they do not return. You do not need a perfect model. You need the fee and the count in the same note as the bet." },
+        { title: "Amina's morning", body: "Put her loss beside the clinic's fee. If a sent-home visit costs her about half a day's wages, call it 3,000 francs so the team can picture it. Six failures are not only empty chairs. They are several people's rent and transport. A bet that saves the owner's fee and still wastes her morning is the wrong bet. Write both costs." },
+        { title: "A price you can defend", body: "If the shared record prevents even two wasted visits in a morning, the clinic can pay a monthly fee and still be ahead. Do not copy a famous app's price. Write four figures: fee per visit, wasted visits you can name, what you will charge in a month, and the proof you will watch. If the charge is larger than the waste, say why anyone would pay." },
+        { title: "What she must not pay", body: "Amina does not pay Line to be seen. The owner pays. A fee on her phone before she can hold a slot can raise revenue and destroy the job. Write that in the same note as the price. It is not a finance detail to add after the roadmap. A step that must stay free is part of the product." },
+        { title: "The mistake", body: "A spreadsheet of a million clinics when you have 12. Price and the size of the bet use the mornings you can name. Also hiding Amina's lost wages because the owner's fee is easier to multiply. And treating a guess as a fact. Mark every guessed number with the word guess." },
+        { title: "Practice", body: "Write the fee for one visit, how many failed visits in a period you can name, the cost to the buyer, the cost to the person sent home, and a monthly price smaller than that waste. Mark guesses. If the price has no wasted-visit line under it, you are decorating a number." },
+      ],
+    },
+    {
       title: "Professional: Price is a product decision",
       description: "What you charge teaches clinics what Line is for.",
       notes: [
@@ -401,11 +449,23 @@ export const PRODUCT_MANAGEMENT_COURSE = {
       ],
     },
     {
+      title: "Professional: The working week",
+      description: "The job is a week you can repeat, not a burst of documents.",
+      notes: [
+        { title: "Monday is the card", body: "Start with the number card, not the inbox. On-time fraction, patients seen, overrides, patients sent home. Same ruler as last week. Requests that arrived on Sunday wait until the card is read. A week that starts with the loudest message will end by building that message. The card tells you whether the last bet is still the right work." },
+        { title: "One morning in the room", body: "One morning a week you are where the product is used. At Line that is the clinic doorway. If you cannot travel, it is the five sent-home messages and the watch sheet, not a slide about users. You are not there to present. You are there to see the moment Bea reaches for paper. A month with no morning means the roadmap is a rumor." },
+        { title: "One decision hour", body: "Once a week, one hour, written down. What we learned. What we will do next. What we will not do. Who was told. New requests during the week go on the later list. They do not become a build because they arrived on Wednesday night. If the hour produces no note, it was a conversation, not the job." },
+        { title: "Leave the middle quiet", body: "Design and engineering get the middle of the week for the current bet. You do not add a second bet because sales called. Your interruptions become notes. If the bet must change, change it in the decision hour, with the kill condition, not in the corridor. A corridor change feels fast and costs the only slice that could have taught you something." },
+        { title: "Friday closes the bet", body: "Friday you say keep, change, or stop, in the words you wrote before the week. The owner and the team get the same sentence. You do not open a new story at the end of the day to feel busy. A written stop is a finished Friday. A new idea with no rule is how the call button returns over the weekend." },
+        { title: "Practice", body: "Write five lines for a real week: Monday's numbers, the morning you will watch, the decision hour, what you will not interrupt, and Friday's keep, change, or stop. Cross out any line that is a meeting with no decision and no patient in it." },
+      ],
+    },
+    {
       title: "Professional: From a complaint to a decision",
       description: "Run the whole loop once, on a new complaint, without skipping to a feature.",
       notes: [
         { title: "The complaint", body: "Support brings you this: patients say they get a code and still wait two hours, and owners are threatening to leave. Do not open a design tool. Write what you know, what is a quote, and what is missing. You need the last ten ordinary mornings, whether the code matched the book, and whether the two hours is a queue the clinic overbooked on purpose." },
-        { title: "The loop, in order", body: "Problem sentence. User, operator, buyer. Frequency and cost. Five conversations and one morning watched. Pattern versus anecdote. One outcome with a guardrail. A bet no bigger than the evidence. A one-page brief. Stories you can demo. Watch sheet. Keep, change, or stop. Strategy and promise only if they still fit. Skipping a step is how the call button returns." },
+        { title: "The loop, in order", body: "Problem sentence. User, operator, buyer. Frequency and cost. Five conversations and one morning watched. Pattern versus anecdote. One outcome, then the number card and its guardrail. A bet no bigger than the evidence. The one-sentence rule. A one-page brief. Stories you can demo. Rehearse with Bea. Watch sheet. Keep, change, or stop. Strategy and promise only if they still fit. Skipping a step is how the call button returns." },
         { title: "A decision you might reach", body: "Suppose the pattern is that owners book 60 people into a 40-person morning, and the code is honest but the day is not. The product decision may be a cap the owner can see: you cannot book past 40 unless you override, and overrides are counted. That is different from a faster code screen. The interviews earned the right to say so. A faster screen would have been your old reflex." },
         { title: "Write it as a professional", body: "Choice: a visible cap at 40, override with a reason, measured for 10 ordinary days. Rejected: a redesign of the code. Reason: the code is not why they wait. Kill condition: if owners bypass the cap every day, stop and deal with the commercial pressure directly. Promise check: we still only promise that a code is honored, not that the clinic has infinite chairs." },
         { title: "The standard you leave", body: "If the team can run this loop on the next complaint while you are out of the room, you have built a product practice. If they wait for you to pick a feature, you built a queue with a job title. Leave the brief template, the watch sheet, and the decision note where a new teammate can find them." },
