@@ -72,7 +72,10 @@ async function postJson<T>(url: string, body: unknown): Promise<{ ok: true; data
   const payload = (await response.json().catch(() => null)) as { error?: string } | T | null;
   if (!response.ok) {
     const message = payload && typeof payload === "object" && "error" in payload ? payload.error : undefined;
-    return { ok: false, error: message || "The tutor could not continue." };
+    return {
+      ok: false,
+      error: message || (response.status === 504 ? "The tutor took too long to write that section. Try again." : "The tutor could not continue."),
+    };
   }
   return { ok: true, data: payload as T };
 }

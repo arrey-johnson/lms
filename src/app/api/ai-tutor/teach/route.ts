@@ -2,7 +2,7 @@ import { z } from "zod";
 import { tutorActor, tutorJson } from "@/lib/ai-tutor/http";
 import { continueTutorSession } from "@/lib/ai-tutor/session";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const bodySchema = z.object({
   sessionId: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i),

@@ -20,18 +20,21 @@ async function generate(system: string, user: string, allowedImageRefs: readonly
   let lastError = "The tutor could not prepare that section. Try again.";
   let usage: ModelUsage | null = null;
   let prompt = user;
+  const started = Date.now();
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const result = await completeTeachingJson(system, prompt);
     if (!result.ok) return { ok: false as const, error: result.error };
     usage = addUsage(usage, result.usage);
     const parsed = parseSegment(result.value, { allowedImageRefs });
+    const slow = Date.now() - started > 25_000;
     if (parsed.ok) {
       const pictured = parsed.segment.events.some((event) => event.type === "draw_diagram" || event.type === "draw_shape");
-      if (pictured || attempt === 1) return { ok: true as const, segment: parsed.segment, usage };
+      if (pictured || attempt === 1 || slow) return { ok: true as const, segment: parsed.segment, usage };
       lastError = "Include a colored draw_diagram or two draw_shape marks so the idea is drawn, not only written.";
     } else {
       lastError = parsed.error;
+      if (slow) return { ok: false as const, error: lastError };
     }
     prompt = `${user}\n\nThe previous JSON was rejected: ${lastError} Return one corrected JSON object.`;
   }

@@ -67,9 +67,6 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`${outfit.variable} ${fraunces.variable} dark h-full antialiased`}
     >
-      <head>
-        <link rel="preload" href="/brand/icon.png" as="image" type="image/png" />
-      </head>
       <body className="min-h-full bg-background font-sans text-foreground" suppressHydrationWarning>
         <AppProviders>
           <PricingProvider initial={pricing}>{children}</PricingProvider>

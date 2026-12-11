@@ -37,11 +37,15 @@ function isTimeout(error: unknown) {
   return error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
 }
 
+const MODEL_TIMEOUT_MS = 120_000;
+
 async function requestTeachingJson(
   apiKey: string,
   model: string,
   body: Record<string, unknown>,
 ): Promise<ModelResult | { retryWithoutReasoning: true }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), MODEL_TIMEOUT_MS);
   const response = await fetch("https://api.x.ai/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -49,8 +53,8 @@ async function requestTeachingJson(
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(50_000),
-  });
+    signal: controller.signal,
+  }).finally(() => clearTimeout(timer));
 
   const payload = (await response.json().catch(() => null)) as {
     choices?: { message?: { content?: string | null } }[];
