@@ -374,11 +374,50 @@ function toBoardEvent(
   return { id: "", seq: 0, at: 0, type: "show_summary", points: model.points };
 }
 
+const OBJECTIVE_KINDS = new Set(["teach", "example", "check", "summary"]);
+const SEGMENT_KINDS = new Set(["teach", "example", "check", "summary", "detour"]);
+
+function prepareEnvelope(value: unknown): unknown {
+  const unwrapped = unwrapPayload(value);
+  if (!unwrapped || typeof unwrapped !== "object") return unwrapped;
+  const record = { ...(unwrapped as Record<string, unknown>) };
+  if (typeof record.kind !== "string" || !SEGMENT_KINDS.has(record.kind)) record.kind = "teach";
+  if (Array.isArray(record.objectives)) {
+    const objectives = record.objectives
+      .flatMap((item) => {
+        if (!item || typeof item !== "object") return [];
+        const row = item as { title?: unknown; kind?: unknown };
+        const title = typeof row.title === "string" ? row.title.trim().slice(0, 140) : "";
+        if (!title) return [];
+        const kind = typeof row.kind === "string" && OBJECTIVE_KINDS.has(row.kind) ? row.kind : "teach";
+        return [{ title, kind }];
+      })
+      .slice(0, 8);
+    if (objectives.length > 0) record.objectives = objectives;
+    else delete record.objectives;
+  }
+  if (!Array.isArray(record.answerKey)) {
+    if (record.answerKey != null) record.answerKey = [];
+  } else {
+    record.answerKey = record.answerKey
+      .flatMap((item) => {
+        if (!item || typeof item !== "object") return [];
+        const row = item as { eventId?: unknown; accepted?: unknown };
+        const eventId = typeof row.eventId === "string" ? row.eventId.trim().slice(0, 32) : "";
+        const accepted = typeof row.accepted === "string" ? row.accepted.trim().slice(0, 500) : "";
+        if (!eventId || !accepted) return [];
+        return [{ eventId, accepted }];
+      })
+      .slice(0, 4);
+  }
+  return record;
+}
+
 export function parseSegment(
   raw: unknown,
   options?: { allowedImageRefs?: readonly string[] }
 ): { ok: true; segment: NormalizedSegment } | { ok: false; error: string } {
-  const envelope = envelopeSchema.safeParse(unwrapPayload(raw));
+  const envelope = envelopeSchema.safeParse(prepareEnvelope(raw));
   if (!envelope.success) {
     const issue = envelope.error.issues[0];
     const where = issue?.path?.length ? issue.path.join(".") : "segment";

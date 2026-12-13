@@ -6,7 +6,9 @@ import { BrandLogo } from "@/components/brand-logo";
 import { CourseSearch } from "@/components/course-search";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { JsonLd } from "@/components/json-ld";
+import { PriceLabel } from "@/components/price-label";
 import { SiteFooter } from "@/components/site-footer";
+import { courseStudyLabel } from "@/content/ai-foundations-module-1";
 import { publicCourseSlugs } from "@/lib/course-path";
 import { courseListJsonLd, SITE_DESCRIPTION, SITE_NAME, websiteJsonLd } from "@/lib/seo";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -22,13 +24,28 @@ export default async function HomePage() {
   const admin = createAdminClient();
   const { data } = await admin
     .from("courses")
-    .select("id, title, description, thumbnail_path, created_at")
+    .select("id, title, description, thumbnail_path, price_cents, created_at")
     .order("created_at", { ascending: true });
-  const catalog = (data ?? []) as Pick<Course, "id" | "title" | "description" | "thumbnail_path" | "created_at">[];
+  const catalog = (data ?? []) as Pick<
+    Course,
+    "id" | "title" | "description" | "thumbnail_path" | "price_cents" | "created_at"
+  >[];
+  const courseIds = catalog.map((course) => course.id);
+  const { data: moduleRows } = courseIds.length
+    ? await admin.from("modules").select("course_id").in("course_id", courseIds)
+    : { data: [] as { course_id: string }[] };
+  const lessonCounts = new Map<string, number>();
+  for (const row of moduleRows ?? []) {
+    lessonCounts.set(row.course_id, (lessonCounts.get(row.course_id) || 0) + 1);
+  }
   const courseSlugs = publicCourseSlugs(catalog);
   const featured = catalog.flatMap((course) => {
     const slug = courseSlugs.get(course.id);
     if (!slug) return [];
+    const priceCents =
+      typeof course.price_cents === "number" && course.price_cents > 0
+        ? course.price_cents
+        : 9900;
     return [
       {
         title: course.title,
@@ -36,6 +53,8 @@ export default async function HomePage() {
         href: `/courses/${slug}`,
         cover: course.thumbnail_path ? `/courses/${slug}/cover` : null,
         slug,
+        priceCents,
+        lessons: courseStudyLabel(null, lessonCounts.get(course.id) || 0),
       },
     ];
   });
@@ -129,23 +148,33 @@ export default async function HomePage() {
               View all
             </Link>
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:has-[>li:nth-child(3)]:grid-cols-3">
             {featured.map((course) => (
-              <li key={course.slug} className="overflow-hidden rounded-xl border border-[color:var(--border)] bg-surface/90 dark:border-slate-700 dark:bg-slate-950/60">
-                <Link href={course.href} className="flex h-full flex-col sm:flex-row">
-                  {course.cover ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={course.cover}
-                      alt={`${course.title} course cover`}
-                      className="aspect-[16/9] w-full object-cover sm:aspect-auto sm:h-full sm:w-40"
-                    />
-                  ) : null}
-                  <span className="block p-4">
-                    <h3 className="text-base font-semibold text-[#001C4C] dark:text-white">{course.title}</h3>
+              <li key={course.slug} className="overflow-hidden rounded-xl border border-[color:var(--border)] bg-surface/90 transition hover:border-[#0070F8]/50 dark:border-slate-700 dark:bg-slate-950/60">
+                <Link href={course.href} className="flex h-full flex-col">
+                  <span className="relative aspect-[16/9] overflow-hidden bg-slate-200 [container-type:size] dark:bg-slate-800">
+                    {course.cover ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={course.cover}
+                        alt={`${course.title} course cover`}
+                        className="absolute inset-0 h-[100cqh] w-[100cqw] object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-full items-center justify-center px-4 text-center text-sm font-semibold text-slate-500">
+                        {course.title}
+                      </span>
+                    )}
+                    <span className="absolute left-2.5 top-2.5 rounded-md bg-slate-950/90 px-2 py-1 text-[11px] font-bold text-white shadow-sm">
+                      <PriceLabel priceCents={course.priceCents} />
+                    </span>
+                  </span>
+                  <span className="flex flex-1 flex-col p-4">
+                    <h3 className="line-clamp-2 text-base font-semibold text-[#001C4C] dark:text-white">{course.title}</h3>
                     {course.description ? (
-                      <span className="mt-1 block text-sm leading-6 text-slate-600 dark:text-slate-300">{course.description}</span>
+                      <span className="mt-1.5 line-clamp-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{course.description}</span>
                     ) : null}
+                    <span className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400">{course.lessons}</span>
                   </span>
                 </Link>
               </li>
