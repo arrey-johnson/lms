@@ -27,6 +27,16 @@ describe("playback", () => {
     assert.equal(later.active?.id, "t1");
   });
 
+  it("finishes a line while the teacher is still speaking, instead of stretching it to the next mark", () => {
+    const slow: BoardEvent[] = [
+      { id: "t1", seq: 0, at: 0, type: "write_text", text: "Aicha cannot pay her supplier today.", style: "body" },
+      { id: "d1", seq: 1, at: 900, type: "draw_diagram", kind: "flow", nodes: [{ id: "n1", label: "Need" }, { id: "n2", label: "Cash" }] },
+    ];
+    const caughtUp = frameAt(slow, 40);
+    assert.equal(caughtUp.active, null);
+    assert.equal(caughtUp.committed.some((event) => event.id === "t1"), true);
+  });
+
   it("follows the spoken clock instead of a guessed speed", () => {
     assert.equal(charIndexAtTime([0, 0.2, 0.45], 0), 1);
     assert.equal(charIndexAtTime([0, 0.2, 0.45], 0.3), 2);

@@ -164,51 +164,40 @@ function Diagram({ payload, progress }: { payload: Record<string, unknown>; prog
   const nodes = Array.isArray(payload.nodes) ? (payload.nodes as { id: string; label: string; color?: string }[]) : [];
   const edges = Array.isArray(payload.edges) ? (payload.edges as { from: string; to: string; label?: string }[]) : [];
   const visible = Math.max(1, Math.ceil(nodes.length * progress));
-  const across = payload.kind === "tree" || payload.kind === "cycle";
-  const boxW = 132;
-  const boxH = 52;
-  const gap = 56;
-  const width = across ? 280 : Math.max(280, nodes.length * boxW + Math.max(0, nodes.length - 1) * gap);
-  const height = across ? Math.max(120, nodes.length * boxH + Math.max(0, nodes.length - 1) * gap) : 120;
-  const shown = new Set(nodes.slice(0, visible).map((node) => node.id));
+  const vertical = payload.kind === "tree" || payload.kind === "cycle";
+  const shown = nodes.slice(0, visible);
 
   return (
     <div className="max-w-2xl">
       {payload.title ? <p className="mb-2 font-[family-name:var(--font-hand)] text-2xl text-[#241f1a]">{String(payload.title)}</p> : null}
-      <svg viewBox={`0 0 ${width} ${height}`} className="h-40 w-full">
-        {edges.map((edge) => {
-          if (!shown.has(edge.from) || !shown.has(edge.to)) return null;
-          const from = nodes.findIndex((node) => node.id === edge.from);
-          const to = nodes.findIndex((node) => node.id === edge.to);
-          const start = nodeCenter(from, across, boxW, boxH, gap);
-          const end = nodeCenter(to, across, boxW, boxH, gap);
-          const color = chalkOf(nodes[from]?.color, from);
-          return (
-            <g key={`${edge.from}-${edge.to}`}>
-              <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} stroke={color} strokeWidth="3" strokeLinecap="round" />
-              {edge.label ? <text x={(start.x + end.x) / 2} y={(start.y + end.y) / 2 - 8} textAnchor="middle" fontSize="13" fill={color}>{edge.label}</text> : null}
-            </g>
-          );
-        })}
-        {nodes.slice(0, visible).map((node, index) => {
-          const center = nodeCenter(index, across, boxW, boxH, gap);
+      <div className={vertical ? "flex flex-col items-start gap-2" : "flex flex-wrap items-center gap-2"}>
+        {shown.map((node, index) => {
           const color = chalkOf(node.color ?? payload.color, index);
+          const edge = edges.find((item) => item.to === node.id && shown.some((from) => from.id === item.from));
           return (
-            <g key={node.id}>
-              <rect x={center.x - boxW / 2} y={center.y - boxH / 2} width={boxW} height={boxH} rx="16" fill="#fff" stroke={color} strokeWidth="3" />
-              <text x={center.x} y={center.y + 5} textAnchor="middle" fontSize="16" fill={color}>{node.label.slice(0, 22)}</text>
-            </g>
+            <div key={node.id} className="flex max-w-full items-center gap-2">
+              {index > 0 ? (
+                <span className="flex shrink-0 items-center gap-1 text-xs font-semibold" style={{ color }}>
+                  <svg viewBox="0 0 28 16" className="h-4 w-7" aria-hidden>
+                    <path d="M2 8 H20" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" />
+                    <path d="M16 3 L23 8 L16 13" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {edge?.label ? <span className="max-w-[4.5rem] text-center leading-tight">{edge.label}</span> : null}
+                </span>
+              ) : null}
+              <span
+                className="max-w-[14rem] rounded-2xl border-[3px] bg-white px-3 py-2 text-center text-base leading-snug break-words"
+                style={{ borderColor: color, color }}
+              >
+                {node.label}
+              </span>
+            </div>
           );
         })}
-      </svg>
+      </div>
       {progress < 1 ? <Pencil /> : null}
     </div>
   );
-}
-
-function nodeCenter(index: number, across: boolean, boxW: number, boxH: number, gap: number) {
-  if (across) return { x: 140, y: boxH / 2 + index * (boxH + gap) };
-  return { x: boxW / 2 + index * (boxW + gap), y: 60 };
 }
 
 function Shape({ points, label, shape, color, progress }: { points: Point[]; label?: string; shape: string; color: string; progress: number }) {

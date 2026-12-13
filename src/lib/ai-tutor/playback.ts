@@ -48,6 +48,12 @@ export type PlaybackFrame = {
   progress: number;
 };
 
+function revealSpan(event: BoardEvent, gap: number) {
+  // Finish the line about as fast as it can be read. A long pause before the next mark must not slow the pencil.
+  const readable = Math.min(writtenLength(event), 36);
+  return Math.max(8, Math.min(gap, readable));
+}
+
 export function frameAt(events: readonly BoardEvent[], charIndex: number): PlaybackFrame {
   const started = events.filter((event) => event.at <= charIndex);
   const active = started[started.length - 1] ?? null;
@@ -55,7 +61,8 @@ export function frameAt(events: readonly BoardEvent[], charIndex: number): Playb
     return { committed: started, active: null, progress: 1 };
   }
   const next = events.find((event) => event.at > active.at);
-  const span = Math.max(8, next ? next.at - active.at : writtenLength(active));
+  const gap = next ? next.at - active.at : writtenLength(active);
+  const span = revealSpan(active, gap);
   const progress = Math.min(1, Math.max(0, (charIndex - active.at) / span));
   if (progress >= 1) return { committed: started, active: null, progress: 1 };
   return { committed: started.slice(0, -1), active, progress };
